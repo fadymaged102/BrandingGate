@@ -19,6 +19,17 @@ const LenisContext = createContext<Lenis | null>(null);
 /** The active Lenis instance, or null when native scrolling is in use. */
 export const useLenis = () => useContext(LenisContext);
 
+/**
+ * Jump the page to `top` at once. Through Lenis when it runs, so it drops any
+ * glide in progress; otherwise through ScrollTrigger's setter, so its cached
+ * position stays in step (a plain window.scrollTo leaves it stale, and the
+ * next refresh would put the old position back).
+ */
+export function jumpTo(lenis: Lenis | null, top: number) {
+  if (lenis) lenis.scrollTo(top, { immediate: true, force: true });
+  else ScrollTrigger.getScrollFunc(window)(top);
+}
+
 export function SmoothScroll({ children }: { children: ReactNode }) {
   const reduced = useReducedMotion();
   const [lenis, setLenis] = useState<Lenis | null>(null);
@@ -101,15 +112,7 @@ function RouteScrollReset() {
     const restoring = fromHistory.current;
     fromHistory.current = false;
 
-    const jump = (top: number) => {
-      const l = lenisRef.current;
-      if (l) l.scrollTo(top, { immediate: true, force: true });
-      // Without Lenis (reduced motion), scroll through ScrollTrigger's own
-      // setter. A plain window.scrollTo leaves its cached position stale until
-      // the next scroll event, and a refresh in between "restores" that stale
-      // position (plus any pin distance), throwing the page down.
-      else ScrollTrigger.getScrollFunc(window)(top);
-    };
+    const jump = (top: number) => jumpTo(lenisRef.current, top);
 
     // Stop any glide left over from the previous page straight away.
     if (!restoring && !isFirst) jump(0);

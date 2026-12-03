@@ -6,7 +6,7 @@ import { Flip, gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { DISCIPLINES, isDiscipline, projects, type Discipline, type Project } from "@/lib/projects";
 import { FilterBar } from "@/components/ui/FilterBar";
 import { useFinePointer, useReducedMotion } from "@/hooks/useMedia";
-import { useLenis } from "@/components/SmoothScroll";
+import { jumpTo, useLenis } from "@/components/SmoothScroll";
 import { clearAccent, setAccent } from "@/lib/atmosphere";
 import { WorkTile } from "./WorkTile";
 import { Expansion } from "./Expansion";
@@ -25,6 +25,8 @@ export function WorkIndex() {
   const grid = useRef<HTMLDivElement>(null);
   const chip = useRef<HTMLDivElement>(null);
   const flipState = useRef<Flip.FlipState | null>(null);
+  const filterBar = useRef<HTMLDivElement>(null);
+  const alignOnFilter = useRef(false);
   const chipTo = useRef<{ x: gsap.QuickToFunc; y: gsap.QuickToFunc } | null>(null);
 
   const [filter, setFilter] = useState<FilterId>("all");
@@ -60,12 +62,29 @@ export function WorkIndex() {
   // Keep the address in step with the filter, so a service link that opened
   // the page on one discipline can open it on another next time.
   const chooseFilter = (next: FilterId) => {
+    if (next !== filter) alignOnFilter.current = true;
     applyFilter(next);
     const url = new URL(window.location.href);
     if (next === "all") url.searchParams.delete("filter");
     else url.searchParams.set("filter", next);
     window.history.replaceState(null, "", url);
   };
+
+  // A filter picked from the bar starts its results at the top: the first
+  // tile sits just under the sticky bar. Without this, a reader deep in "All"
+  // is left wherever the shorter grid ends, often the footer.
+  useLayoutEffect(() => {
+    if (!alignOnFilter.current || !grid.current || !filterBar.current) return;
+    alignOnFilter.current = false;
+    const gridTop = grid.current.getBoundingClientRect().top + window.scrollY;
+    // Moving up brings the header back, and the bar sits under it.
+    const headerH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) * 16 || 72;
+    const barH = filterBar.current.getBoundingClientRect().height;
+    const target = Math.max(0, gridTop - (headerH + 12 + barH + 16));
+    const y = window.scrollY;
+    // Only move when the first tiles are out of view: scrolled past them, or still below the fold.
+    if (y > target || gridTop - y > window.innerHeight * 0.8) jumpTo(lenis, target);
+  }, [filter, lenis]);
 
   // Animate tiles from their old layout to the new one.
   useLayoutEffect(() => {
@@ -79,8 +98,8 @@ export function WorkIndex() {
       absolute: true,
       nested: true,
       prune: true,
-      onEnter: (els) => gsap.fromTo(els, { autoAlpha: 0, scale: 0.94 }, { autoAlpha: 1, scale: 1, duration: 0.5, ease: "ui" }),
-      onLeave: (els) => gsap.to(els, { autoAlpha: 0, scale: 0.94, duration: 0.3, ease: "ui" }),
+      onEnter: (els) => gsap.fromTo(els, { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.5, ease: "ui" }),
+      onLeave: (els) => gsap.to(els, { opacity: 0, scale: 0.94, duration: 0.3, ease: "ui" }),
       onComplete: () => ScrollTrigger.refresh(),
     });
   }, [filter]);
@@ -270,7 +289,7 @@ export function WorkIndex() {
       </div>
 
       <div className="filter-sticky sticky z-30 mb-8 md:mb-10">
-        <div className="shell">
+        <div ref={filterBar} className="shell">
           <FilterBar
             options={DISCIPLINES}
             value={filter}
