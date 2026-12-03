@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { studio } from "@/lib/projects";
-import { useSiteMotion } from "@/components/Constellation";
+import { useSiteMotion } from "@/components/Backdrop";
 import { useReducedMotion } from "@/hooks/useMedia";
 
 export function SiteHeader() {
@@ -124,10 +124,13 @@ export function SiteHeader() {
             </button>
           )}
           <a
-            href={`mailto:${studio.contact.email}?subject=New%20project`}
+            href={studio.contact.startProject}
+            target="_blank"
+            rel="noreferrer"
             className="hidden rounded-full px-5 py-2.5 text-[0.9375rem] font-medium text-fg ring-1 ring-line-strong transition-[background-color,box-shadow,transform] duration-150 hover:bg-fg/5 hover:ring-gold active:scale-[0.97] sm:inline-flex"
           >
             Start a project
+            <span className="sr-only"> (opens the project form in a new tab)</span>
           </a>
           <button
             type="button"
@@ -169,10 +172,13 @@ export function SiteHeader() {
           ))}
           <li className="pt-4">
             <a
-              href={`mailto:${studio.contact.email}?subject=New%20project`}
+              href={studio.contact.startProject}
+              target="_blank"
+              rel="noreferrer"
               className="inline-flex rounded-full bg-fg px-5 py-3 font-medium text-ink"
             >
               Start a project
+              <span className="sr-only"> (opens the project form in a new tab)</span>
             </a>
           </li>
         </ul>

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { useId } from "react";
 import { PageTransition } from "@/components/PageTransition";
 import { AboutHero } from "@/components/about/AboutHero";
-import { Values } from "@/components/about/Values";
 import { Figures } from "@/components/Figures";
 import { PillLink } from "@/components/ui/Buttons";
 import { about, services, servicesCopy } from "@/lib/site";
@@ -20,7 +19,6 @@ export default function AboutPage() {
   return (
     <PageTransition>
       <AboutHero />
-      <Values />
 
       <section aria-labelledby={servicesId} className="shell py-24 md:py-36">
         <div className="grid gap-12 md:grid-cols-12">
@@ -58,9 +56,6 @@ export default function AboutPage() {
           </div>
           <div className="flex flex-wrap gap-3 md:col-span-5 md:justify-self-end">
             <PillLink href="/career">See open roles</PillLink>
-            <PillLink href="/blog" variant="ghost">
-              Read the blog
-            </PillLink>
           </div>
         </div>
       </section>

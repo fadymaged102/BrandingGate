@@ -11,13 +11,15 @@ type Props = {
   hidden: boolean;
   priority?: boolean;
   depth: boolean;
+  /** Show vertical films inside the phone frame. Off for "All", where they fill the tile. */
+  phoneFrame: boolean;
   onOpen: (project: Project, media: HTMLElement, trigger: HTMLElement) => void;
   onHover: (project: Project | null) => void;
 };
 
 const sizesFor = (c: number) => `(min-width: 768px) ${Math.round((c / 12) * 100)}vw, 100vw`;
 
-export function WorkTile({ project, hidden, priority, depth, onOpen, onHover }: Props) {
+export function WorkTile({ project, hidden, priority, depth, phoneFrame, onOpen, onHover }: Props) {
   const root = useRef<HTMLElement>(null);
   const media = useRef<HTMLDivElement>(null);
   const [hovered, setHovered] = useState(false);
@@ -106,7 +108,7 @@ export function WorkTile({ project, hidden, priority, depth, onOpen, onHover }: 
         className="relative h-full w-full overflow-hidden rounded-[clamp(12px,1.3vw,20px)] bg-navy-900 will-change-transform [transform-style:preserve-3d]"
       >
         <FramedMedia
-          frame={project.frame}
+          frame={project.frame === "phone" && !phoneFrame ? "plain" : project.frame}
           still={project.cover}
           loop={project.loop}
           playing={hovered}

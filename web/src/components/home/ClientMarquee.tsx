@@ -12,6 +12,33 @@ const rows = [clientWall.slice(0, half), clientWall.slice(half)];
 type Client = (typeof clientWall)[number];
 
 /**
+ * Split the wall into rows of at most `max`, as evenly as possible (11, 11,
+ * 10, 10 rather than 11, 11, 11, 9), so every row spans the full width and the
+ * wall reads as one rectangle with no stragglers on the last line.
+ */
+function balance<T>(items: readonly T[], max: number): T[][] {
+  const count = Math.ceil(items.length / max);
+  const base = Math.floor(items.length / count);
+  const extra = items.length % count;
+  const out: T[][] = [];
+  let i = 0;
+  for (let r = 0; r < count; r++) {
+    const n = base + (r < extra ? 1 : 0);
+    out.push(items.slice(i, i + n));
+    i += n;
+  }
+  return out;
+}
+
+/** The still wall's most logos per row at each width, and the class that shows that layout. */
+const WALL_LAYOUTS = [
+  { max: 4, className: "md:hidden" },
+  { max: 5, className: "hidden md:grid lg:hidden" },
+  { max: 7, className: "hidden lg:grid 2xl:hidden" },
+  { max: 9, className: "hidden 2xl:grid" },
+].map((l) => ({ ...l, rows: balance(clientWall, l.max) }));
+
+/**
  * A client's logo, sized by shape rather than one fixed height: wide wordmarks
  * sit lower, compact marks taller, so each carries about the same visual weight.
  * Sizes are in em, so they follow the surrounding font size; `scale` enlarges
@@ -22,11 +49,14 @@ function ClientMark({
   tone,
   scale = 1,
   labelled = false,
+  fit = false,
 }: {
   name: Client;
   tone: number;
   scale?: number;
   labelled?: boolean;
+  /** Shrink to the cell's width when the logo is wider than it (the still wall). */
+  fit?: boolean;
 }) {
   const logo = clientLogos[name];
   const em = Math.min(1.35, 1.05 * (2.45 / (logo.width / logo.height)) ** 0.4) * scale;
@@ -36,11 +66,11 @@ function ClientMark({
       width={logo.width}
       height={logo.height}
       alt={labelled ? name : ""}
-      // The bands move, so a logo loading late would pop in mid-scroll. All 57 weigh
-      // ~525 KB: fetch them up front, but behind the hero and anything above the fold.
+      // The bands move, so a logo loading late would pop in mid-scroll. All 62 weigh
+      // ~585 KB: fetch them up front, but behind the hero and anything above the fold.
       loading="eager"
       fetchPriority="low"
-      className="inline-block align-middle"
+      className={`inline-block align-middle ${fit ? "max-w-full object-contain" : ""}`}
       style={{ height: `${em}em`, width: "auto", opacity: tone }}
     />
   );
@@ -151,14 +181,33 @@ export function ClientMarquee() {
       </div>
 
       {reduced ? (
-        <ul className="shell mt-14 flex flex-wrap gap-x-8 gap-y-3">
-          {clientWall.map((c) => (
-            <li key={c} className="flex items-center text-[clamp(1.125rem,1.8vw,1.5rem)]">
-              {/* 0.68 ≈ the muted text colour on navy. */}
-              <ClientMark name={c} tone={0.68} scale={1.4} labelled />
-            </li>
+        <div className="shell mt-14">
+          {/* One layout per width; only the visible one is in the accessibility tree. */}
+          {WALL_LAYOUTS.map((layout) => (
+            // One flat list of clients; the rows are layout only.
+            <div key={layout.max} role="list" className={`grid gap-y-5 md:gap-y-7 ${layout.className}`}>
+              {layout.rows.map((row, r) => (
+                <div
+                  key={r}
+                  role="none"
+                  className="grid items-center gap-x-[clamp(0.75rem,1.6vw,2rem)]"
+                  style={{ gridTemplateColumns: `repeat(${row.length}, minmax(0, 1fr))` }}
+                >
+                  {row.map((c) => (
+                    <div
+                      key={c}
+                      role="listitem"
+                      className="flex min-w-0 items-center justify-center text-[clamp(1.125rem,1.8vw,1.5rem)]"
+                    >
+                      {/* 0.68 ≈ the muted text colour on navy. */}
+                      <ClientMark name={c} tone={0.68} scale={1.4} labelled fit />
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
           ))}
-        </ul>
+        </div>
       ) : (
         <div className="mt-14 [perspective:1200px] md:mt-20">
           <div

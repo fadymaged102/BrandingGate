@@ -60,16 +60,31 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
   );
 }
 
+/** A pause in wheel events this long (ms) marks the end of trackpad momentum. */
+const MOMENTUM_GAP = 180;
+/** Never hold the wheel longer than this (ms) after a page change. */
+const MOMENTUM_MAX = 1500;
+
 /**
  * On a new route: honour a #hash target, leave Back/Forward to the browser's
- * scroll restoration, otherwise start at the top. Lenis is then synced to the
- * ScrollTrigger re-measures once layout settles. (Lenis follows native
- * scroll jumps on its own.)
+ * scroll restoration, otherwise start at the top. The jump goes through Lenis
+ * when it is running: a plain window.scrollTo leaves Lenis gliding toward the
+ * old page's position, and it scrolls straight back there. Trackpad momentum
+ * from the old page is held back for a moment. ScrollTrigger then re-measures
+ * once layout settles.
  */
 function RouteScrollReset() {
   const pathname = usePathname();
+  const lenis = useLenis();
   const fromHistory = useRef(false);
   const firstPath = useRef(true);
+  // Timestamp of the latest wheel event, on any page.
+  const lastWheel = useRef(-Infinity);
+  // Read at route-change time; the instance arriving later must not rerun the reset.
+  const lenisRef = useRef(lenis);
+  useEffect(() => {
+    lenisRef.current = lenis;
+  }, [lenis]);
 
   useEffect(() => {
     const onPop = () => {
@@ -86,18 +101,53 @@ function RouteScrollReset() {
     const restoring = fromHistory.current;
     fromHistory.current = false;
 
+    const jump = (top: number) => {
+      const l = lenisRef.current;
+      if (l) l.scrollTo(top, { immediate: true, force: true });
+      // Without Lenis (reduced motion), scroll through ScrollTrigger's own
+      // setter. A plain window.scrollTo leaves its cached position stale until
+      // the next scroll event, and a refresh in between "restores" that stale
+      // position (plus any pin distance), throwing the page down.
+      else ScrollTrigger.getScrollFunc(window)(top);
+    };
+
+    // Stop any glide left over from the previous page straight away.
+    if (!restoring && !isFirst) jump(0);
+
+    // A trackpad keeps firing wheel events (momentum) for a second or so after
+    // the fingers lift, and while the new page renders they queue up and land
+    // on it all at once. Those belong to the page that was just left: swallow
+    // wheel events until their stream pauses. Gaps are measured on the events'
+    // own timestamps (when the trackpad produced them), not on arrival, so a
+    // queued burst still reads as one stream. A fresh scroll goes through.
+    let holding = !isFirst;
+    const navTime = performance.now();
+    const swallow = (e: WheelEvent) => {
+      if (holding) {
+        const gap = e.timeStamp - lastWheel.current;
+        if (gap > MOMENTUM_GAP || e.timeStamp - navTime > MOMENTUM_MAX) holding = false;
+      }
+      lastWheel.current = e.timeStamp;
+      if (!holding) return;
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    window.addEventListener("wheel", swallow, { capture: true, passive: false });
+
     const id = requestAnimationFrame(() => {
       const hash = decodeURIComponent(window.location.hash.slice(1));
       const target = hash ? document.getElementById(hash) : null;
       if (target) {
-        const top = target.getBoundingClientRect().top + window.scrollY - 16;
-        window.scrollTo(0, top);
+        jump(target.getBoundingClientRect().top + window.scrollY - 16);
       } else if (!restoring && !isFirst) {
-        window.scrollTo(0, 0);
+        jump(0);
       }
       ScrollTrigger.refresh();
     });
-    return () => cancelAnimationFrame(id);
+    return () => {
+      cancelAnimationFrame(id);
+      window.removeEventListener("wheel", swallow, { capture: true });
+    };
   }, [pathname]);
 
   return null;

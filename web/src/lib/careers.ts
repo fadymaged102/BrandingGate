@@ -1,7 +1,7 @@
 /**
- * Roles from brandinggate.com/career. Open roles apply through the Google
- * Form each listing already uses; closed and upcoming internships are listed
- * without one (client edits, November 2026, slide 16).
+ * Open roles, as the client listed them in the December 2026 edits
+ * (NewEdits.pdf, pages 24 to 29): a title, a description and the Google
+ * Form each role applies through. Nothing else is published per role.
  */
 
 export type Team = "creative" | "clients" | "marketing" | "finance" | "internship";
@@ -9,104 +9,69 @@ export type Team = "creative" | "clients" | "marketing" | "finance" | "internshi
 export const TEAMS: { id: Team | "all"; label: string }[] = [
   { id: "all", label: "All roles" },
   { id: "creative", label: "Creative" },
-  { id: "clients", label: "Clients & sales" },
+  { id: "clients", label: "Clients & growth" },
   { id: "marketing", label: "Marketing" },
   { id: "finance", label: "Finance" },
   { id: "internship", label: "Internship" },
 ];
 
-type RoleBase = {
+export type Role = {
   slug: string;
   title: string;
   team: Team;
-  location: string;
-};
-
-export type OpenRole = RoleBase & { status: "open"; summary: string; applyUrl: string };
-export type ListedRole = RoleBase & { status: "closed" | "soon" };
-export type Role = OpenRole | ListedRole;
-
-export const STATUS_LABEL: Record<ListedRole["status"], string> = {
-  closed: "Closed",
-  soon: "Coming soon",
+  summary: string;
+  applyUrl: string;
 };
 
 export const HEAD_OFFICE = "Head office, Maadi";
 
 export const roles: Role[] = [
   {
-    slug: "senior-2d-3d-designer",
-    title: "Senior 2D / 3D Designer",
+    slug: "2d-3d-designers",
+    title: "2D & 3D Designers",
     team: "creative",
-    status: "open",
-    location: HEAD_OFFICE,
     summary:
-      "We are looking for a Creative Designer to conceptualize and execute compelling visuals across various digital and print platforms. The ideal candidate should have a strong sense of design, creativity, and attention to detail, along with proficiency in design software and the ability to work in a fast-paced environment.",
-    applyUrl: "https://forms.gle/GcBqn4sHQCXFPqmp8",
+      "We’re looking for creative and detail-oriented 2D & 3D Designers to join our team at Branding Gate. You’ll be responsible for developing engaging visual concepts, branding materials, exhibition booth designs, and event visuals, transforming creative ideas into high-quality designs that bring brands to life.",
+    applyUrl: "https://forms.gle/G7h9qr9NuPgw8riQ7",
   },
   {
-    slug: "senior-account-manager",
-    title: "Senior Account Manager",
+    slug: "account-manager",
+    title: "Account Manager",
     team: "clients",
-    status: "open",
-    location: HEAD_OFFICE,
     summary:
-      "Our Senior Account Manager is not just a liaison — they are a strategic partner. They combine analytical thinking with creative problem-solving to turn client goals into measurable success. Their proactive approach, excellent communication skills, and ability to lead under pressure make them an essential part of our client-focused culture.",
-    applyUrl: "https://forms.gle/avym6ut1rM5HmhJg9",
+      "We’re looking for an organized, proactive, and detail-oriented Account Manager to join our team at Branding Gate. You’ll be responsible for managing client relationships, coordinating with creative and marketing teams, overseeing projects from planning to execution, and ensuring smooth communication, timely delivery, and client satisfaction.",
+    applyUrl: "https://forms.gle/JR4jb9STEqDBuG6P7",
   },
   {
-    slug: "sales-consultant",
-    title: "Sales Consultant",
+    slug: "business-development",
+    title: "Business Development",
     team: "clients",
-    status: "open",
-    location: HEAD_OFFICE,
     summary:
-      "We are seeking a highly motivated and experienced Senior Sales Consultant to join our team. The ideal candidate will have a proven track record in sales, strong business acumen, and the ability to build lasting client relationships. As a Senior Sales Consultant, you will play a key role in driving revenue growth, identifying new business opportunities, and providing tailored solutions to meet client needs.",
-    applyUrl: "https://forms.gle/tFg1aVuXNwJad37u8",
+      "We’re looking for a motivated and results-driven Business Development professional to join our team at Branding Gate. You’ll be responsible for identifying new business opportunities, generating leads, building strong client relationships, and developing strategic partnerships to drive business growth and expand our presence in the market.",
+    applyUrl: "https://forms.gle/eHkXRQqk9ofZw3cP8",
   },
   {
-    slug: "digital-marketing-specialist",
-    title: "Digital Marketing Specialist",
+    slug: "marketing",
+    title: "Marketing",
     team: "marketing",
-    status: "open",
-    location: HEAD_OFFICE,
     summary:
-      "We are looking for a Digital Marketing Specialist to develop, implement, track, and optimize our digital marketing campaigns across all digital channels. The ideal candidate should have a strong grasp of current marketing tools and strategies and be able to lead integrated digital marketing campaigns from concept to execution.",
-    applyUrl:
-      "https://docs.google.com/forms/d/e/1FAIpQLScWWZL3wQM2TETMm0aDHHo6S5Vcr1OmF2jubAMSwIa8CNq16g/viewform?usp=header",
+      "We’re looking for creative, strategic, and passionate Digital Marketing professionals to join our team at Branding Gate. You’ll be responsible for developing marketing strategies, managing social media platforms, creating engaging content, planning and executing digital campaigns, analyzing performance, and helping brands grow their online presence.",
+    applyUrl: "https://forms.gle/5JshBCjRxaXjYNcy5",
   },
   {
     slug: "accountant",
     title: "Accountant",
     team: "finance",
-    status: "open",
-    location: HEAD_OFFICE,
     summary:
-      "We are looking for detail-oriented, analytical, and motivated accounting professionals to join our growing team. If you are passionate about numbers, accuracy, and financial organization, we would love to hear from you.",
-    applyUrl:
-      "https://docs.google.com/forms/d/e/1FAIpQLSfTmRWiGL_DqapobN0KSAGBnPnxo80qFQIVs9PZVkoienUwIg/viewform?usp=send_form",
+      "We’re looking for an organized, detail-oriented, and reliable Accountant to join our team at Branding Gate. You’ll be responsible for managing financial records, tracking expenses, handling invoices and payments, preparing financial reports, and ensuring accurate financial operations to support the company’s daily activities and business growth.",
+    applyUrl: "https://forms.gle/3uKqBwMM6TtPZXS6A",
   },
   {
-    slug: "summer-internship-2025",
-    title: "Summer Internship 2025",
+    slug: "internship-opportunities",
+    title: "Internship Opportunities",
     team: "internship",
-    status: "closed",
-    location: HEAD_OFFICE,
-  },
-  {
-    slug: "summer-internship-2026",
-    title: "Summer Internship 2026",
-    team: "internship",
-    status: "closed",
-    location: HEAD_OFFICE,
-  },
-  {
-    slug: "next-internship-program",
-    title: "Next internship program",
-    team: "internship",
-    status: "soon",
-    location: HEAD_OFFICE,
+    summary:
+      "We're always looking for curious, creative, and motivated individuals to join our internship program at Branding Gate. Whether you're a student, fresh graduate, or exploring a new career path, you'll have the opportunity to gain hands-on experience, work on real projects, develop your skills, and learn alongside our creative team. No specific age or academic year required. Just bring your passion and willingness to learn!",
+    applyUrl: "https://forms.gle/eRwygRis2xTuBwe57",
   },
 ];
-
-export const openRoles = roles.filter((r): r is OpenRole => r.status === "open");

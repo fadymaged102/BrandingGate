@@ -1,4 +1,4 @@
-export type Discipline = "events" | "media" | "digital" | "3d" | "giveaways";
+export type Discipline = "events" | "media" | "digital" | "3d" | "giveaways" | "web";
 
 export const DISCIPLINES: { id: Discipline | "all"; label: string }[] = [
   { id: "all", label: "All" },
@@ -7,6 +7,7 @@ export const DISCIPLINES: { id: Discipline | "all"; label: string }[] = [
   { id: "digital", label: "Digital" },
   { id: "3d", label: "Exhibition Stands" },
   { id: "giveaways", label: "Giveaways" },
+  { id: "web", label: "Websites" },
 ];
 
 export const isDiscipline = (id: string): id is Discipline =>
@@ -77,11 +78,25 @@ export type CaseProject = Base & {
   };
 };
 
+/** A website build: shown in a browser frame with its pages and live link. */
+export type SiteDetails = {
+  url: string;
+  /** Display form of the address, shown in the browser frame. */
+  domain: string;
+  services: string;
+  approach: string;
+  delivered: { title: string; body: string }[];
+  goal: string;
+  /** Screens of the live site, captured by the client. */
+  screens: (Still & { label: string })[];
+};
+
 export type PieceProject = Base & {
   kind: "piece";
   discipline: string;
   /** A set of social posts, shown as a swipeable row when the piece opens. */
   posts?: Still[];
+  site?: SiteDetails;
 };
 
 export type Project = CaseProject | PieceProject;
@@ -573,6 +588,224 @@ const bridgePoint: PieceProject = {
   accent: "#2a6db0",
 };
 
+// Event footage from the client's Drive folder "Event management" (December
+// 2026). No briefs came with it: titles use the folder and on-screen names,
+// and the copy only describes what the footage shows.
+const akhnaton50: PieceProject = {
+  kind: "piece",
+  slug: "akhnaton-50-years",
+  title: "Akhnaton 50 Years",
+  client: "Akhnaton Trade",
+  discipline: "Event management",
+  disciplines: ["events"],
+  kicker: "A 50-year anniversary with a partner exhibition",
+  summary:
+    "A 50 Years anniversary for Akhnaton: a partner-logo backdrop and red carpet at arrival, partner stands with live equipment and VR demos, presentations to a full ballroom, and the anniversary emblem on stage.",
+  cover: still(
+    "/work/events/akhnaton-50.jpg",
+    "Guests in conversation in front of the gold 50 Years Anniversary emblem",
+  ),
+  loop: "/work/events/akhnaton-50.mp4",
+  frame: "screen",
+  span: { c: 8, r: 5 },
+  mobileRatio: "16 / 9",
+  accent: "#c9a24a",
+};
+
+const mestahla: PieceProject = {
+  kind: "piece",
+  slug: "mestahla-carnival",
+  title: "Mestahla Carnival",
+  client: "Mestahla Carnival",
+  discipline: "Event management",
+  disciplines: ["events"],
+  kicker: "An open-air family carnival",
+  summary:
+    "An open-air family carnival on a lawn: a canopy of orange, white and grey ribbons over the stage, shaded seating, brand activation booths and a dance crew in green leading the crowd.",
+  cover: still(
+    "/work/events/mestahla-carnival.jpg",
+    "Aerial view of the carnival lawn with a canopy of orange and white ribbons and rows of white umbrellas",
+    "portrait",
+  ),
+  loop: "/work/events/mestahla-carnival.mp4",
+  frame: "phone",
+  span: { c: 3, r: 5 },
+  mobileRatio: "9 / 16",
+  accent: "#e0803a",
+};
+
+const ischoolIftar: PieceProject = {
+  kind: "piece",
+  slug: "ischool-ramadan-iftar-2026",
+  title: "iSchool Ramadan Iftar 2026",
+  client: "iSchool",
+  discipline: "Event management",
+  disciplines: ["events"],
+  kicker: "A Ramadan iftar in a hotel ballroom",
+  summary:
+    "iSchool's Ramadan iftar: round tables set under a wide LED stage, speakers and awards on stage, and guest activations around the room, from a 360 camera platform and a caricature artist to mugs hand-lettered on the spot.",
+  cover: still(
+    "/work/events/ischool-iftar.jpg",
+    "An iftar table with an iSchool centrepiece in front of the LED screen showing the event's Ramadan title",
+    "portrait",
+  ),
+  loop: "/work/events/ischool-iftar.mp4",
+  frame: "phone",
+  span: { c: 3, r: 5 },
+  mobileRatio: "9 / 16",
+  accent: "#2f8fe0",
+};
+
+const ischoolDigitalFutures: PieceProject = {
+  kind: "piece",
+  slug: "ischool-digital-futures",
+  title: "iSchool Digital Futures",
+  client: "iSchool",
+  discipline: "Event management",
+  disciplines: ["events"],
+  kicker: "A conference on the future of education",
+  summary:
+    "A conference for iSchool in a hotel ballroom: LED entrance pillars, a full-width stage screen and moving-head lighting, leadership remarks at the lectern and a panel on sustainable education reform.",
+  cover: still(
+    "/work/events/ischool-digital-futures.jpg",
+    "The ballroom laid with round tables facing the wide blue iSchool stage screen",
+    "portrait",
+  ),
+  loop: "/work/events/ischool-digital-futures.mp4",
+  frame: "phone",
+  span: { c: 3, r: 5 },
+  mobileRatio: "9 / 16",
+  accent: "#3d6ff0",
+};
+
+const limitlessStand: PieceProject = {
+  kind: "piece",
+  slug: "limitless-naturals-stand",
+  title: "Limitless Naturals stand",
+  client: "Limitless Naturals",
+  discipline: "Event management",
+  disciplines: ["events", "3d"],
+  kicker: "An exhibition stand under a lit ceiling grid",
+  summary:
+    "An exhibition stand for Limitless Naturals: a ceiling of lit square frames over white walls, product light boxes, a reception counter and a steady crowd of visitors.",
+  cover: still(
+    "/work/events/limitless-stand.jpg",
+    "Visitors crowding the Limitless Naturals stand beneath its grid of lit square ceiling frames",
+    "portrait",
+  ),
+  loop: "/work/events/limitless-stand.mp4",
+  frame: "phone",
+  span: { c: 3, r: 5 },
+  mobileRatio: "9 / 16",
+  accent: "#d8d8e0",
+};
+
+// Giveaways from the client's Drive folder (December 2026). No briefs were
+// supplied, so the copy only describes what the photos show.
+const egemac: PieceProject = {
+  kind: "piece",
+  slug: "egemac-giveaways",
+  title: "EGEMAC giveaways",
+  client: "EGEMAC",
+  discipline: "Giveaways",
+  disciplines: ["giveaways"],
+  kicker: "Pens, a flask, power banks and chargers",
+  summary:
+    "A run of EGEMAC-branded giveaways: black and bamboo pens, an insulated flask with a bamboo sleeve, cork and black power banks, and charging cable keyrings, each carrying the EGEMAC mark.",
+  cover: still(
+    "/work/giveaways/egemac-bottle.webp",
+    "A black insulated flask with a bamboo sleeve and the EGEMAC logo, on blue velvet",
+  ),
+  posts: [
+    still("/work/giveaways/egemac-bottle.webp", "A black insulated flask with a bamboo sleeve and the EGEMAC logo, on blue velvet"),
+    still("/work/giveaways/egemac-pens.webp", "Six EGEMAC-branded pens in black and bamboo, laid out on blue velvet"),
+    still("/work/giveaways/egemac-power-banks.webp", "Two EGEMAC power banks, one in cork and one in black, on blue velvet"),
+    still("/work/giveaways/egemac-cable.webp", "A bamboo and black charging cable keyring printed with the EGEMAC logo"),
+    still("/work/giveaways/egemac-charger.webp", "A round bamboo-rimmed charger with the EGEMAC logo on a black strap"),
+  ],
+  frame: "plain",
+  span: { c: 4, r: 5 },
+  mobileRatio: "4 / 3",
+  accent: "#c43c3c",
+};
+
+const giftSets: PieceProject = {
+  kind: "piece",
+  slug: "branded-gift-sets",
+  title: "Branded gift sets",
+  client: "IBAG, iSchool, Huawei, BCG",
+  discipline: "Giveaways",
+  disciplines: ["giveaways"],
+  kicker: "Boxed sets, bags, bottles and stationery",
+  summary:
+    "Branded gift sets for several clients: an IBAG backpack, notebook and mug; an iSchool gift box with notebook, card holder and keyring; a personalised Huawei bottle; a BCG welcome box with a green flask and cup; and a black set of power bank, notebook, USB drive, pen and bottle.",
+  cover: still(
+    "/work/giveaways/ibag-set.webp",
+    "An IBAG backpack with a branded spiral notebook and mug on a wooden desk",
+  ),
+  posts: [
+    still("/work/giveaways/ibag-set.webp", "An IBAG backpack with a branded spiral notebook and mug on a wooden desk"),
+    still("/work/giveaways/ischool-box.webp", "An open black iSchool gift box holding a notebook, card holder, keyring and pen"),
+    still("/work/giveaways/huawei-bottle.webp", "A matte black bottle printed with the Huawei logo and a personalised The Future Star label"),
+    still("/work/giveaways/bcg-welcome-box.webp", "A black BCG welcome box with a green flask, a green cup and a Welcome to your new office card", "portrait"),
+    still("/work/giveaways/green-logo-set.webp", "A black set with a wireless power bank, notebook, USB drive, pen and bottle, each with a green logo", "portrait"),
+  ],
+  frame: "plain",
+  span: { c: 4, r: 5 },
+  mobileRatio: "4 / 3",
+  accent: "#d4a843",
+};
+
+// Website (NewEdits.pdf, "Akhnaton website" slide; screens from the client's Drive).
+const akhnatonScreens: SiteDetails["screens"] = [
+  { label: "Home", ...still("/work/akhnaton-web/home.webp", "Akhnaton Trade home page: the headline Akhnaton Trading and Representation, since 1974, over factory machinery with four key figures") },
+  { label: "About", ...still("/work/akhnaton-web/about.webp", "About section headed 50 Years of Excellence in Pharmaceutical Equipment, beside a team photo") },
+  { label: "Services", ...still("/work/akhnaton-web/services.webp", "Our Services section with cards for machinery, filtration, after-sales support and calibration") },
+  { label: "Services page", ...still("/work/akhnaton-web/services-page.webp", "Services page header on deep navy: Our Services, comprehensive pharmaceutical equipment solutions") },
+  { label: "Call to action", ...still("/work/akhnaton-web/cta.webp", "A navy Ready to Get Started? band with Contact Us and Build Your Factory buttons") },
+  { label: "Careers", ...still("/work/akhnaton-web/careers.webp", "Careers application form with name, email, phone, position, experience and cover letter fields") },
+  { label: "Contact", ...still("/work/akhnaton-web/contact.webp", "Contact page with address and phone cards beside a Send Us a Message form") },
+];
+
+const akhnatonSite: PieceProject = {
+  kind: "piece",
+  slug: "akhnaton-trade-website",
+  title: "Akhnaton Trade website",
+  client: "Akhnaton Trade",
+  discipline: "Website design & development",
+  disciplines: ["web"],
+  kicker: "Website design, development and content",
+  summary:
+    "Akhnaton Trade is a project where Branding Gate worked on creating and developing a digital platform that represents the brand and showcases its business online.",
+  cover: still(
+    "/work/akhnaton-web/cover.webp",
+    "Akhnaton Trade home page: the headline Akhnaton Trading and Representation, since 1974, over factory machinery",
+  ),
+  focus: "50% 30%",
+  frame: "plain",
+  span: { c: 12, r: 5 },
+  mobileRatio: "16 / 9",
+  accent: "#2f6fd0",
+  site: {
+    url: "https://www.akhnatontrade.com/",
+    domain: "akhnatontrade.com",
+    services: "Website Design, Website Development & Content Creation",
+    approach:
+      "Our goal was to create a website that combines a clear structure, engaging content, and a user-friendly experience. We focused on presenting the brand's information and services in an organized way while maintaining a consistent visual direction.",
+    delivered: [
+      { title: "Website Design", body: "Creating the overall visual look and layout of the website." },
+      { title: "Website Development", body: "Building the website and bringing the design to life." },
+      {
+        title: "Content Creation",
+        body: "Developing website content that communicates the brand's message and presents its information clearly.",
+      },
+      { title: "User Experience", body: "Organizing the website structure to make browsing and accessing information easier." },
+    ],
+    goal: "To create a professional digital presence that introduces Akhnaton Trade, communicates its offerings, and makes it easier for visitors to explore the brand.",
+    screens: akhnatonScreens,
+  },
+};
+
 /** Grid order. Dense auto-placement fills the 12-column unit grid in this sequence. */
 export const projects: Project[] = [
   rahn,
@@ -583,9 +816,18 @@ export const projects: Project[] = [
   axa,
   nightEvent,
   manara,
-  // Digital social sets close the grid in a row of portrait tiles.
+  // Rows of whole cells from here: a wide event beside a portrait post,
+  // four vertical films, then three portrait tiles.
+  akhnaton50,
   tarzi,
+  ischoolIftar,
+  ischoolDigitalFutures,
+  limitlessStand,
+  mestahla,
   bridgePoint,
+  egemac,
+  giftSets,
+  akhnatonSite,
 ];
 
 export const caseProjects = projects.filter(
@@ -617,39 +859,41 @@ export const studio = {
     // between the static build and the visitor's clock.
     { value: FOUNDED, label: "Founded", raw: true },
   ],
-  clients: [
-    "EVA Pharma",
-    "Palm Hills",
-    "SODIC",
-    "Nawy",
-    "Fawry",
-    "BCG",
-    "Emirates NBD",
-    "Limitless Naturals",
-    "OPPO",
-    "DENSO",
-    "Minapharm",
-    "Bosta",
-    "Utopia",
-    "Teckman",
-  ],
   contact: {
     address: "14 El-Zahraa St, Maadi, Cairo",
     phone: "+20 10 62321144",
     phoneHref: "tel:+201062321144",
     email: "info@branding-gate.com",
+    /** The project enquiry form behind every "Start a project" button (NewEdits.pdf, p. 22). */
+    startProject: "https://forms.gle/njdzhjwNTfD2w38k7",
   },
   social: [
     { label: "LinkedIn", href: "https://www.linkedin.com/company/64644652/" },
     { label: "Instagram", href: "https://www.instagram.com/branding_gateadv/" },
     { label: "Facebook", href: "https://www.facebook.com/brandinggateadv/" },
-    { label: "X", href: "https://x.com/branding_gate" },
+    { label: "TikTok", href: "https://www.tiktok.com/@branding_gate" },
   ],
   nav: [
     { label: "Home", href: "/" },
     { label: "About", href: "/about" },
     { label: "Projects", href: "/portfolio" },
     { label: "Career", href: "/career" },
-    { label: "Blog", href: "/blog" },
   ],
 } as const;
+
+
+/* ------------------------------------------------------------------ */
+/* Projects page hero slider (client Drive, "sliders", December 2026)  */
+/* ------------------------------------------------------------------ */
+
+export const heroSlides: Still[] = [
+  still("/work/slider/akhnaton-stage.webp", "A ballroom stage set for a 50 Years anniversary, with a lectern and chairs in front"),
+  still("/work/slider/eva-stand.webp", "An EVA Pharma exhibition stand with lit counters, screens and product panels in orange and blue"),
+  still("/work/slider/limitless-stage.webp", "An open-air I Am Limitless Pharmacist stage of blue LED panels beside a lake at dusk"),
+  still("/work/slider/arch-entrance.webp", "A large gold arch sculpture with a red sphere on a blue plinth at a hotel ballroom entrance"),
+  still("/work/slider/ems-stand.webp", "A white exhibition stand with curved lit counters and an EMS logo tower on a red floor"),
+  still("/work/slider/akhnaton-backdrop.webp", "A partner-logo backdrop with a 50 Years emblem behind a red carpet and gold stanchions"),
+  still("/work/slider/dabur-amla.webp", "An outdoor Dabur Amla stand with pink and green panels inside an arched frame", "portrait"),
+  still("/work/slider/akhnaton-ballroom.webp", "A ballroom laid with round tables and a low stage under gold chandeliers"),
+  still("/work/slider/limitless-cubes.webp", "Branded Limitless Naturals cubes and a lit round sign on a terrace", "portrait"),
+];

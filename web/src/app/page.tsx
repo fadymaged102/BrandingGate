@@ -4,7 +4,6 @@ import { HomeHero } from "@/components/home/HomeHero";
 import { Services } from "@/components/home/Services";
 import { FeaturedWork } from "@/components/home/FeaturedWork";
 import { ClientMarquee } from "@/components/home/ClientMarquee";
-import { StudioTeaser } from "@/components/home/StudioTeaser";
 import { Figures } from "@/components/Figures";
 import { home } from "@/lib/site";
 
@@ -24,7 +23,6 @@ export default function HomePage() {
         <Figures />
       </section>
       <ClientMarquee />
-      <StudioTeaser />
     </PageTransition>
   );
 }

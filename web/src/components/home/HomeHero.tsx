@@ -1,62 +1,21 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import { useEffect, useId, useRef, useState } from "react";
+import Image from "next/image";
+import { useId, useRef } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
-import { useReducedMotion } from "@/hooks/useMedia";
-import { SceneBoundary, useWebGL } from "@/components/three/support";
 import { RevealText } from "@/components/ui/RevealText";
 import { ArrowIcon, Eyebrow, PillLink } from "@/components/ui/Buttons";
 import { home } from "@/lib/site";
 import { studio } from "@/lib/projects";
-import { useSiteMotion } from "@/components/Constellation";
-
-const LogoScene = dynamic(() => import("./LogoScene"), { ssr: false });
 
 /**
- * The logo flat: the gold arch (r 77.5 of 200, as everywhere else) with the
- * traced monogram and wordmark placed by the proportions measured from the
- * logo file. Shown without WebGL and until the 3D logo is ready.
- */
-function FlatLogo({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 200 200" className={className} aria-hidden fill="none">
-      <path
-        d="M 163.5 144.4 A 77.5 77.5 0 1 0 36.5 144.4"
-        stroke="#c8902a"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      />
-      <image href="/brand/monogram.svg" x="52" y="45" width="97.7" height="103.4" />
-      <image href="/brand/wordmark.svg" x="3.4" y="150" width="186" height="26.4" />
-    </svg>
-  );
-}
-
-/**
- * The opening statement over Home's constellation backdrop. Nothing pins:
- * the copy settles in, then the page scrolls straight on to the services.
+ * The opening statement. The logo is the client's own file (Drive, "BG logo",
+ * December 2026), shown still beside the slogan. Nothing pins: the copy
+ * settles in, then the page scrolls straight on to the services.
  */
 export function HomeHero() {
   const titleId = useId();
   const root = useRef<HTMLElement>(null);
-  const reduced = useReducedMotion();
-  const { paused, toggle } = useSiteMotion();
-  const webgl = useWebGL();
-  // The turning logo stays on under reduced motion (the owner's call): it is
-  // small, slow and turns in place, and the pause control stops it.
-  const use3D = webgl;
-  const [ready, setReady] = useState(false);
-  const [onScreen, setOnScreen] = useState(true);
-
-  // Render the logo only while the hero is on screen.
-  useEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting));
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
 
   useGSAP(
     () => {
@@ -80,27 +39,20 @@ export function HomeHero() {
       />
 
       <div className="shell grid flex-1 content-end gap-y-3 pb-[clamp(2.5rem,8vh,6rem)] pt-[calc(var(--header-h)+0.25rem)] md:grid-cols-12 md:content-center md:gap-x-8 md:pt-[calc(var(--header-h)+3rem)]">
-        {/* The logo, turning slowly beside the slogan; above it on phones. */}
+        {/* The logo beside the slogan; above it on phones. */}
         <div
           data-hero-logo
-          className="relative aspect-square w-[min(42vw,10.5rem)] md:order-last md:col-span-5 md:w-full md:max-w-[34rem] md:justify-self-end"
+          className="relative w-[min(46vw,11.5rem)] md:order-last md:col-span-5 md:w-full md:max-w-[30rem] md:justify-self-end"
         >
-          <div
-            className="absolute inset-0 transition-opacity duration-700 ease-ui"
-            style={{ opacity: use3D && ready ? 0 : 1 }}
-          >
-            <FlatLogo className="size-full" />
-          </div>
-          {use3D && (
-            <div
-              className="absolute inset-0 transition-opacity duration-700 ease-ui"
-              style={{ opacity: ready ? 1 : 0 }}
-            >
-              <SceneBoundary>
-                <LogoScene active={onScreen} spinning={!paused} onReady={() => setReady(true)} />
-              </SceneBoundary>
-            </div>
-          )}
+          <Image
+            src="/brand/logo-white.webp"
+            alt="Branding Gate"
+            width={864}
+            height={731}
+            priority
+            sizes="(min-width: 768px) 30rem, 46vw"
+            className="h-auto w-full"
+          />
         </div>
         <div className="md:col-span-7 md:self-end">
           <Eyebrow>
@@ -129,23 +81,6 @@ export function HomeHero() {
                 Scroll
                 <ArrowIcon direction="down" />
               </a>
-              {(use3D || !reduced) && (
-                <button
-                  type="button"
-                  onClick={toggle}
-                  aria-pressed={paused}
-                  aria-label={paused ? "Play motion" : "Pause motion"}
-                  className="grid size-11 place-items-center rounded-full bg-[rgb(5_10_36/0.5)] text-muted ring-1 ring-line-strong backdrop-blur transition-[color,transform] duration-150 ease-ui hover:text-fg active:scale-[0.94]"
-                >
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden>
-                    {paused ? (
-                      <path d="M3 1.5v9l7.5-4.5L3 1.5z" fill="currentColor" />
-                    ) : (
-                      <path d="M3.5 1.5v9M8.5 1.5v9" stroke="currentColor" strokeWidth="1.6" />
-                    )}
-                  </svg>
-                </button>
-              )}
             </div>
           </div>
         </div>

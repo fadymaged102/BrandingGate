@@ -4,7 +4,7 @@ import { Alexandria, Geist_Mono, Work_Sans } from "next/font/google";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { Constellation, SiteMotion } from "@/components/Constellation";
+import { Backdrop, SiteMotion } from "@/components/Backdrop";
 import "./globals.css";
 
 const alexandria = Alexandria({
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
   openGraph: {
     siteName: "Branding Gate",
     type: "website",
-    images: ["/work/hero-poster.jpg"],
+    images: ["/work/slider/akhnaton-stage.webp"],
   },
 };
 
@@ -63,7 +63,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SmoothScroll>
           <SiteMotion>
             {/* One backdrop for every page, behind the content. */}
-            <Constellation />
+            <Backdrop />
             <Suspense fallback={<div className="h-[var(--header-h)]" aria-hidden />}>
               <SiteHeader />
             </Suspense>

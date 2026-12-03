@@ -82,17 +82,21 @@ export function ScreenFrame({ children, className = "" }: { children: ReactNode;
   );
 }
 
-/** A phone for vertical footage. Height-driven so it fits any stage. */
+/**
+ * A phone for vertical footage. Height-driven so it fits any stage. The
+ * screen is 9:16, the shape of the footage, and media inside is fitted
+ * whole (never cropped), so no edge of a film is lost to the frame.
+ */
 export function PhoneFrame({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
     <div
-      className={`relative aspect-[9/19.2] h-full max-w-full rounded-[clamp(1.6rem,3.2vw,2.75rem)] bg-[#0d0d10] p-[clamp(6px,0.7vw,10px)] shadow-[0_40px_90px_-30px_rgb(0_0_0/0.9),inset_0_0_0_1px_rgb(255_255_255/0.14),inset_0_0_0_3px_#1b1b20] ${className}`}
+      className={`relative aspect-[9/15.8] h-full max-w-full rounded-[clamp(1.4rem,2.8vw,2.4rem)] bg-[#0d0d10] p-[clamp(6px,0.7vw,10px)] shadow-[0_40px_90px_-30px_rgb(0_0_0/0.9),inset_0_0_0_1px_rgb(255_255_255/0.14),inset_0_0_0_3px_#1b1b20] ${className}`}
     >
-      <div className="relative h-full w-full overflow-hidden rounded-[clamp(1.2rem,2.6vw,2.2rem)] bg-black">
+      <div className="relative h-full w-full overflow-hidden rounded-[clamp(1rem,2.2vw,1.9rem)] bg-black [&_img]:!object-contain [&_video]:!object-contain">
         {children}
         <span
           aria-hidden
-          className="absolute left-1/2 top-[1.6%] z-10 h-[3.2%] w-[30%] -translate-x-1/2 rounded-full bg-black"
+          className="absolute left-1/2 top-[1.4%] z-10 h-[2.4%] w-[24%] -translate-x-1/2 rounded-full bg-black/90"
         />
       </div>
     </div>

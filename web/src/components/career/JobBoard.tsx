@@ -4,7 +4,7 @@ import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Flip, gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { useFlipFilter } from "@/hooks/useFlipFilter";
 import { useReducedMotion } from "@/hooks/useMedia";
-import { roles, STATUS_LABEL, TEAMS, type ListedRole, type OpenRole, type Team } from "@/lib/careers";
+import { roles, TEAMS, type Role, type Team } from "@/lib/careers";
 import { FilterBar } from "@/components/ui/FilterBar";
 import { PillLink } from "@/components/ui/Buttons";
 
@@ -12,9 +12,8 @@ type FilterId = Team | "all";
 
 /**
  * Open roles. Filtering and opening a role both Flip the list, so cards
- * glide to their new places on transforms rather than snapping. Each open
- * role applies through the Google Form it was published with; closed and
- * upcoming internships are listed with their status and nothing to open.
+ * glide to their new places on transforms rather than snapping. Each role
+ * applies through the Google Form it was published with.
  */
 export function JobBoard() {
   const titleId = useId();
@@ -104,25 +103,21 @@ export function JobBoard() {
       </div>
 
       <ol ref={list} className="shell grid gap-3">
-        {roles.map((r) =>
-          r.status === "open" ? (
-            <RoleCard
-              key={r.slug}
-              role={r}
-              hidden={!visible.includes(r)}
-              open={open === r.slug}
-              onToggle={() => toggle(r.slug)}
-            />
-          ) : (
-            <ListedRoleRow key={r.slug} role={r} hidden={!visible.includes(r)} />
-          ),
-        )}
+        {roles.map((r) => (
+          <RoleCard
+            key={r.slug}
+            role={r}
+            hidden={!visible.includes(r)}
+            open={open === r.slug}
+            onToggle={() => toggle(r.slug)}
+          />
+        ))}
       </ol>
     </section>
   );
 }
 
-function RoleCard({ role, hidden, open, onToggle }: { role: OpenRole; hidden: boolean; open: boolean; onToggle: () => void }) {
+function RoleCard({ role, hidden, open, onToggle }: { role: Role; hidden: boolean; open: boolean; onToggle: () => void }) {
   const panelId = useId();
   const headId = useId();
   const team = TEAMS.find((t) => t.id === role.team)?.label;
@@ -148,10 +143,7 @@ function RoleCard({ role, hidden, open, onToggle }: { role: OpenRole; hidden: bo
           <span className="t-meta hidden w-36 shrink-0 text-faint md:block">{team}</span>
           <span className="min-w-0 flex-1">
             <span className="t-h3 block">{role.title}</span>
-            <span className="mt-1.5 block text-[0.9375rem] text-muted">
-              <span className="md:hidden">{team} · </span>
-              {role.location}
-            </span>
+            <span className="mt-1.5 block text-[0.9375rem] text-muted md:hidden">{team}</span>
           </span>
           <span
             aria-hidden
@@ -174,39 +166,11 @@ function RoleCard({ role, hidden, open, onToggle }: { role: OpenRole; hidden: bo
         className="px-5 pb-6 md:px-8 md:pb-8 md:pl-[calc(2rem+9rem+2rem)]"
       >
         <p className="max-w-[64ch] text-pretty text-muted">{role.summary}</p>
-        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <div className="mt-8">
           <PillLink href={role.applyUrl} external direction="out">
             Apply now
           </PillLink>
-          <p className="text-[0.875rem] text-faint">Opens the application form on Google Forms.</p>
         </div>
-      </div>
-    </li>
-  );
-}
-
-/** A closed or upcoming listing: same row, a status instead of an application. */
-function ListedRoleRow({ role, hidden }: { role: ListedRole; hidden: boolean }) {
-  const team = TEAMS.find((t) => t.id === role.team)?.label;
-  return (
-    <li
-      data-flip-item
-      aria-hidden={hidden || undefined}
-      inert={hidden}
-      className={`rounded-[clamp(12px,1.3vw,20px)] bg-[rgb(11_21_76/0.22)] ring-1 ring-line ${hidden ? "hidden" : ""}`}
-    >
-      <div className="flex items-center gap-4 p-5 md:gap-8 md:p-8">
-        <span className="t-meta hidden w-36 shrink-0 text-faint md:block">{team}</span>
-        <span className="min-w-0 flex-1">
-          <h3 className="t-h3 text-muted">{role.title}</h3>
-          <span className="mt-1.5 block text-[0.9375rem] text-muted">
-            <span className="md:hidden">{team} · </span>
-            {role.location}
-          </span>
-        </span>
-        <span className="t-meta shrink-0 rounded-full px-3 py-1.5 text-muted ring-1 ring-line-strong">
-          {STATUS_LABEL[role.status]}
-        </span>
       </div>
     </li>
   );

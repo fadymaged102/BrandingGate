@@ -31,18 +31,6 @@ export const servicesCopy = {
   body: "From strategy and digital to production and unforgettable experiences, we bring everything your brand needs together under one roof.",
 } as const;
 
-/** The six values, in the order the About page lists them. */
-export type ValueId = "exceed" | "part" | "beyond" | "people" | "thrive" | "courage";
-
-export const values: { id: ValueId; title: string }[] = [
-  { id: "exceed", title: "Exceed customer expectations" },
-  { id: "part", title: "Everyone has a part" },
-  { id: "beyond", title: "Look beyond today" },
-  { id: "people", title: "It’s the people" },
-  { id: "thrive", title: "Thrive together" },
-  { id: "courage", title: "Courage to act" },
-];
-
 export const about = {
   title: "Welcome to Branding Gate.",
   /** Client copy, supplied in the November 2026 edits (slide 7). */
@@ -69,14 +57,17 @@ export const about = {
     },
   ],
   team: {
-    src: "/work/studio/team-2026.jpg",
-    /** The team sits in the lower two-thirds of a 4:3 frame. */
-    focus: "50% 62%",
+    src: "/work/studio/team-2026-12.webp",
+    /** The team sits in the middle and lower part of a 4:3 frame (client photo, Dec 2026 Drive folder). */
+    focus: "50% 60%",
     alt: "The Branding Gate team in matching white T-shirts, standing and seated on the edge of an outdoor stage under a lighting truss at night",
   },
 } as const;
 
-/** Every client shown on the live site's client wall, in its order. */
+/**
+ * Every client shown on the live site's client wall, in its order, then the
+ * five the client added in December 2026 (Drive "logos" folder).
+ */
 export const clientWall = [
   "EVA Pharma",
   "Redcon Steel",
@@ -135,6 +126,11 @@ export const clientWall = [
   "Amanleek",
   "Teckman",
   "El Moughrabi",
+  "Amla Kids",
+  "iCare Medical",
+  "Mestahla Carnival",
+  "Replay",
+  "Mounjaro",
 ] as const;
 
 
@@ -144,7 +140,9 @@ export const clientWall = [
  * from the logo wall on the live brandinggate.com. Their wall versions are solid
  * boxes, so Emirates NBD is the bank's own SVG (emiratesnbd.com), DENSO and OPPO
  * are the Wikimedia Commons SVGs, and Fawry is a one-colour version of the
- * supplied logo without its yellow box.
+ * supplied logo without its yellow box. Amla Kids, iCare Medical, Mestahla
+ * Carnival, Replay and Mounjaro are the client's own files (Drive, December
+ * 2026); Replay keeps its letter fills, with the black outline as the gaps.
  */
 export const clientLogos: Record<(typeof clientWall)[number], { src: string; width: number; height: number }> = {
   "EVA Pharma": { src: "/clients/eva-pharma.webp", width: 306, height: 171 },
@@ -204,4 +202,9 @@ export const clientLogos: Record<(typeof clientWall)[number], { src: string; wid
   Amanleek: { src: "/clients/amanleek.webp", width: 405, height: 86 },
   Teckman: { src: "/clients/teckman.webp", width: 537, height: 62 },
   "El Moughrabi": { src: "/clients/el-moughrabi.webp", width: 448, height: 133 },
+  "Amla Kids": { src: "/clients/amla-kids.webp", width: 319, height: 168 },
+  "iCare Medical": { src: "/clients/icare-medical.webp", width: 325, height: 165 },
+  "Mestahla Carnival": { src: "/clients/mestahla.webp", width: 395, height: 144 },
+  Replay: { src: "/clients/replay.webp", width: 313, height: 169 },
+  Mounjaro: { src: "/clients/mounjaro.webp", width: 363, height: 154 },
 };

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { studio } from "@/lib/projects";
+import { SocialIcon } from "@/components/ui/SocialIcon";
 
 export function SiteFooter() {
   const { contact } = studio;
@@ -9,17 +10,28 @@ export function SiteFooter() {
         <div className="md:col-span-7">
           <p className="t-meta text-muted">Have an event on the calendar?</p>
           <h2 className="t-d2 mt-5 max-w-[14ch]">Let&rsquo;s build the room together.</h2>
-          <a
-            href={`mailto:${contact.email}?subject=New%20project`}
-            className="group mt-10 inline-flex items-center gap-3 rounded-full bg-fg py-3 pl-6 pr-3 font-medium text-ink transition-transform duration-150 ease-ui active:scale-[0.97]"
-          >
-            {contact.email}
-            <span className="grid size-9 place-items-center rounded-full bg-ink text-fg transition-transform duration-300 ease-ui group-hover:translate-x-0.5">
-              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
-                <path d="M1 7h11m0 0L7.5 2.5M12 7l-4.5 4.5" stroke="currentColor" strokeWidth="1.5" />
-              </svg>
-            </span>
-          </a>
+          <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <a
+              href={contact.startProject}
+              target="_blank"
+              rel="noreferrer"
+              className="group inline-flex items-center gap-3 rounded-full bg-fg py-3 pl-6 pr-3 font-medium text-ink transition-transform duration-150 ease-ui active:scale-[0.97]"
+            >
+              Start a project
+              <span className="sr-only"> (opens the project form in a new tab)</span>
+              <span className="grid size-9 place-items-center rounded-full bg-ink text-fg transition-transform duration-300 ease-ui group-hover:translate-x-0.5">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
+                  <path d="M1 7h11m0 0L7.5 2.5M12 7l-4.5 4.5" stroke="currentColor" strokeWidth="1.5" />
+                </svg>
+              </span>
+            </a>
+            <a
+              href={`mailto:${contact.email}`}
+              className="text-muted underline decoration-line-strong underline-offset-4 transition-colors hover:text-fg hover:decoration-gold"
+            >
+              {contact.email}
+            </a>
+          </div>
         </div>
 
         <dl className="grid grid-cols-2 gap-x-8 gap-y-8 text-[0.9375rem] md:col-span-5 md:pt-2">
@@ -38,17 +50,17 @@ export function SiteFooter() {
           <div className="col-span-2">
             <dt className="t-meta text-faint">Follow</dt>
             <dd className="mt-2">
-              <ul className="flex flex-wrap gap-x-6 gap-y-2">
+              <ul className="flex flex-wrap gap-2">
                 {studio.social.map((s) => (
                   <li key={s.label}>
                     <a
                       href={s.href}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-muted transition-colors hover:text-fg"
+                      aria-label={`${s.label} (opens in a new tab)`}
+                      className="grid size-11 place-items-center rounded-full text-muted ring-1 ring-line-strong transition-[color,box-shadow,transform] duration-150 ease-ui hover:text-fg hover:ring-gold active:scale-[0.94]"
                     >
-                      {s.label}
-                      <span className="sr-only"> (opens in a new tab)</span>
+                      <SocialIcon label={s.label} className="size-[1.125rem]" />
                     </a>
                   </li>
                 ))}
