@@ -3,6 +3,7 @@
 import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Flip, gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { useFlipFilter } from "@/hooks/useFlipFilter";
+import { useAlignOnFilter } from "@/hooks/useAlignOnFilter";
 import { useReducedMotion } from "@/hooks/useMedia";
 import { roles, TEAMS, type Role, type Team } from "@/lib/careers";
 import { FilterBar } from "@/components/ui/FilterBar";
@@ -22,6 +23,8 @@ export function JobBoard() {
   const flip = useRef<Flip.FlipState | null>(null);
   const [filter, setFilter] = useFlipFilter<FilterId>(list, "all");
   const [open, setOpen] = useState<string | null>(null);
+  const filterBar = useRef<HTMLDivElement>(null);
+  const alignResults = useAlignOnFilter(list, filterBar, filter);
   const reduced = useReducedMotion();
 
   const visible = useMemo(() => roles.filter((r) => filter === "all" || r.team === filter), [filter]);
@@ -88,11 +91,12 @@ export function JobBoard() {
       </div>
 
       <div className="filter-sticky sticky z-30 mb-8 md:mb-10">
-        <div className="shell">
+        <div ref={filterBar} className="shell">
           <FilterBar
             options={TEAMS}
             value={filter}
             onChange={(id) => {
+              if (id !== filter) alignResults();
               setOpen(null);
               setFilter(id);
             }}
